@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Biometric Spoof Detection</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.9.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+    <style>
+        body { font-family: Arial; text-align: center; background: #f0f2f5; }
+        video { border: 2px solid #333; border-radius: 10px; }
+        canvas { position: absolute; top: 0; left: 0; }
+        #status { margin-top: 10px; font-size: 24px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>AI Biometric Spoof Detection Demo</h1>
+    <video id="video" width="640" height="480" autoplay muted></video>
+    <canvas id="overlay" width="640" height="480"></canvas>
+    <div id="status">Loading models...</div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('overlay');
+        const ctx = canvas.getContext('2d');
+        const statusEl = document.getElementById('status');
+
+        async function loadModels() {
+            await faceapi.nets.tinyFaceDetector.loadFromUri('https://justademos.github.io/face-api/models');
+            await faceapi.nets.faceLandmark68Net.loadFromUri('https://justademos.github.io/face-api/models');
+            await faceapi.nets.faceRecognitionNet.loadFromUri('https://justademos.github.io/face-api/models');
+            statusEl.textContent = "Models loaded ✅ Starting webcam...";
+            startVideo();
+        }
+
+        function startVideo() {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => video.srcObject = stream)
+                .catch(err => statusEl.textContent = `Error accessing webcam: ${err}`);
+        }
+
+        // Simple liveness detection based on eye blinking
+        let blinkCounter = 0;
+        const BLINK_THRESHOLD = 0.15; // Adjust for sensitivity
+
+        function isBlinking(landmarks) {
+            const leftEye = landmarks.getLeftEye();
+            const rightEye = landmarks.getRightEye();
+
+            function eye
